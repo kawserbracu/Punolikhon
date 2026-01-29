@@ -1,0 +1,518 @@
+\section{Design Process and Methodology Overview}
+\subsection{Methodology Framework}
+Constructing an efficient and adaptive bilingual, Bengali and English Optical Character Recognition (OCR) model completely relies on a structured, constructive and detailed methodology. The model is constructed in a way to recognize the handwriting of both the Bengali and English text, but there exists some epic challenges. Bengali scripts consist of unique characters, curved shaped characters, compound letters, diacritics which ultimately makes it a very complex script. Additionally, an individual's handwriting patterns and styles makes it more complex. On the other side, English script is much simpler compared	to the Bengali one. But the problem still persists, as in real world data there exists both the languages together in any documents like academic, personal notes, administrative purposes etc. 
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{methodology_simple_flowchart.png }
+\caption{Methodology full pipeline flowchart}
+\label{fig:C}
+\end{figure}
+To get rid of the challenges, this paper introduces an end-to-end effective and efficient OCR pipeline system that can easily and accurately identify and recognize Bengali and English handwritten text. The architecture starts in a systematic way from the beginning to the end. The architecture starts with the process of data gathering and annotation, then shifts to the task of preprocessing of images, moves to the part of designing of model and training period, and lastly comes for the evaluation purpose and also for the analysis of the performance. Using the efficient deep learning approaches, every part of the system is constructed and validated to ensure robustness, accuracy, and effectiveness.
+
+
+
+
+The outcome is basically a high performance based OCR engine which ensures accurate detection along with recognition. Also, it performs tremendously with proper training and unified preprocessing 
+
+\paragraph{Research Methodology Framework}
+The architecture of this research is basically built on five steps methodologies:
+\begin{itemize}
+    \item \textbf{Data Collection and Preparation:} At the very beginning, the data are collected by ensuring bilingual existences. After that, creation of bounding boxes are ensured for proper annotations, then shifted to DocTR, a compatible format for recognizing.
+    \item \textbf{Preprocessing Enhancement:}  CLAHE along with High Boosting are used. As these two improvement tools helps to show text with appropriate visibility by improving the feature, contrast of image
+
+    \item \textbf{Model Architecture Design:}  For core architecture of the model, it  solely depends on two things : recognition and detection. For the task of recognition, it follows the model of CRNN where attention of four heads are used, also for the purpose of detection, fragmented MobileNet V3 architecture is used, which ultimately confirms the efficiency of the model
+
+    \item \textbf{Model Training and Optimization:}  Numerous techniques like scheduler learning rate, management of checkpoints are ensured at the time of training to increase productivity
+    \item \textbf{Evaluation and validation:}  The ultimate outcomes of the model are expressed via notable metrics. Precision, Recall, mAP for the detection whereas CER and WER for recognition.
+    
+\end{itemize}
+ The mentioned procedures accelerates overall performance of the system which ensures decent accuracy rate for word detection in due time.
+  
+
+\paragraph{Design Principles and Constraints}
+The core architecture of the model tries to fulfill five core features to ensure the effectiveness of the model.
+
+
+\begin{itemize}
+    \item \textbf{Accuracy:} Maintaining a decent precision rate of accuracy in recognizing bilingual scripts.
+    \item \textbf{Scalability:} Ensures the adaptability of the system for a new large dataset with variations
+    \item \textbf{Efficiency:} Can perform perfectly on any daily basis hardware
+    \item \textbf{Reproducibility:} Achieving consistency through open source tools
+    \item \textbf{Robustness:} For any form of data and any form of conditions the system can proceed correctly.
+
+\end{itemize}
+Despite the advantages and vision, there exists some limitations for the model, which is basically due to limited GPU resources, minimal size of dataset for the Bengali language, proper memory utilization and so on. 
+
+\paragraph{Experimental Design Strategy}
+For completing the task in due manner and time, with all the constraints ahead, a proper experimental plan is executed. Also, various parameters are used and their outcomes are monitored for ensuring proper performance of the OCR model.The described variations below are added and evaluated:
+\begin{itemize}
+    \item \textbf{Pre processing technique:} Authentic, images with CLAHE, and high boost filtering images.
+    \item \textbf{Detection models:} For the baseline DocTR DB along with the segmentation detector for MobileNetV3 (custom)
+    \item \textbf{Recognition models:} Traditional CRNN along with attention based CRNN for ensuring high-quality resolution input
+    \item \textbf{Training data strategies:} Combined pre-processing along with individual pre-processing variants
+    \item \textbf{Evaluation metrics:} For ensuring in depth analysis, and performance, notable evaluation metrics are used like mAP, WER, F1 score, recall and precision.
+\end{itemize}
+The following methodologies help the model to check and identify the most optimized configurations, as well as ensure the improvement of each part of the design with quantitative knowledge.    
+\subsection{Data Collection and Dataset Preparation}
+The dataset is developed by combining open-source Bengali handwriting resources and our manually collected and annotated document images. In total, we curated 1,142 document images and produced word-level annotations using bounding boxes. From these images, we extracted approximately 60,000 word crops for recognition training. To increase diversity and reduce overfitting, we applied 3\(\times\) augmentation, resulting in 180,000+ final word crops used for recognition training and validation. This larger dataset ensures diversity in writing patterns, ink thickness, background noise, and device-specific capture conditions.
+ \begin{table}[h]
+     \centering
+     \begin{tabularx}{\textwidth}{|X|X|X|}
+          \hline
+          \textbf{Dataset} & \textbf{No. of Images} & \textbf{Annotation Method} \\
+          
+          \hline
+          Collected + Open-source (merged) & 1,142 & Label Studio JSON annotations\\
+          
+     \end{tabularx}
+     \caption{Dataset Collection}
+     \label{tab:placeholder}
+ \end{table}
+\paragraph{Annotation and Quality Assurance}
+Each word of the dataset is annotated via python based annotation tool, Label Studio. It is a very user-friendly labeling tool for any kind of data. The annotation composed of :
+\begin{enumerate}
+    \item Proper bounding boxes for each of the individual word of the dataset.
+    \item Proper text alignment and transcriptions mapped to each bounding box.
+    \item Appropriate tags for both the Bengali and English language.
+    \item Maintaining consistency with the proper use of validation flags.
+\end{enumerate}
+Furthermore, for ensuring proper dataset, all the annotations are cross checked multiple times manually and finally converted to DocTR format, because this format ensures much compatibility in case of identification and recognition, which ensures proper transition between the training pipeline and the dataset format. \paragraph{Dataset Splitting Strategy}
+ In a view to perform fair and unbiased performance, the word-crop dataset is divided into three categories namely training, testing, and validation. We keep an approximately 70\% split for training, 15\% for validation, and 15\% for testing. For reporting the final recognition results, the test set contains 13,152 word samples.
+
+ \begin{table}[h]
+     \centering
+     \begin{tabularx}{\textwidth}{|X|X|X|}
+          \hline
+          \textbf{Split} & \textbf{Images} & \textbf{Percentage} \\
+          \hline
+          Training & 1,142 (source images) & 70\% (word crops) \\
+          
+          \hline
+          Validation & - & 15\% (word crops) \\
+          
+          \hline
+          Testing & - & 15\% (word crops; 13,152 words) \\
+          
+          \hline
+         
+         
+    \end{tabularx}
+    \caption{Dataset Splitting}
+    \label{tab:placeholder}
+ \end{table}
+ This method helps to maintain the dataset in equal ratio for both the Bengali and English by preventing bias conditions at the time of training.
+ \subsection{Image Pre-processing}
+To apply the mentioned methods automatically, a python script is used which is (preprocess.py), after all the tasks it delivers three versions for every images:
+
+\begin{enumerate}
+    \item \textbf{Original image:}
+    \begin{enumerate}
+        \item Stores the characteristics of natural handwriting 
+        \item Helps in traditional gray scale conversion 
+    \end{enumerate}
+    \textbf{\item CLAHE enhanced image: }
+    \begin{enumerate}
+        \item For any kind of faded or degraded images, it easily improves its contrast to increase readability
+        \item Helps to fix the issues of noise with proper enhancement
+        \item CLAHE makes the Grid size 8×8, keeps the clip to a threshold limit of 2.0
+
+    \end{enumerate}
+    \textbf{\item Image in High Boosting format :}
+    \begin{enumerate}
+        \item Helps to maintain contour clarity
+        \item Increases visual sharpness
+        \item Helps to make fine strokes for characters
+        \item Helps to sharpen the edges
+        \item Keeps the Kernel matrix as :
+                        \newline
+                        [-1, -1, -1] 
+                        \newline
+                        [-1,  9, -1]
+                        \newline
+                        [-1, -1, -1]
+
+    \end{enumerate}
+
+    
+\end{enumerate}
+
+These three versions of images were used further for comparison. 
+
+
+\vspace{30pt}
+\paragraph{Preprocessing Techniques}
+\bigskip
+To apply the mentioned methods automatically, a python script was used which is (preprocess.py), after all the tasks it delivers three versions for every images:
+These three versions of images were used further for comparison. 
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{chapters/image_preprocessing.png }
+\caption{Detection comparison samples}
+\label{fig:D}
+\end{figure}
+\begin{enumerate}
+    \item \textbf{Authentic image :}
+    \begin{enumerate}
+        \item Stores the characteristics of natural handwriting 
+        \item Helps in traditional gray scale conversion 
+
+    \end{enumerate}
+    \textbf{\item CLAHE enhanced image :}
+    \begin{enumerate}
+        \item For any kind of faded or degraded images, it easily improves its contrast to increase readability 
+        \item Helps to fix the issues of noise with proper enhancement
+        \item CLAHE makes the Grid size 8×8, keeps the clip to a threshold limit of 2.
+
+    \end{enumerate}
+    \textbf{\item Image in High Boosting format :}
+    \begin{enumerate}
+        \item Helps to maintain contour clarity
+        \item Increases visual sharpness
+        \item Helps to make fine strokes for characters
+        \item Helps to sharpen the edges
+        \item Keeps the Kernel matrix as :
+                        \newline
+                        [-1, -1, -1] 
+                        \newline
+                        [-1,  9, -1]
+                        \newline
+                        [-1, -1, -1]
+
+    \end{enumerate}
+
+\end{enumerate}
+These three versions of images were used further for comparison. 
+% \vspace{2\baselineskip}
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=1\linewidth]{chapters/image_preprocessing.png }
+% \caption{Detection comparison samples}
+% \label{fig:D}
+% \end{figure}
+\paragraph{Dataset Expansion}
+
+All the versions after the pre-processing are integrated to increase the volume of the training dataset. This method helps to originate a significant amount of large sets of data with more and more diversion, which ultimately helps the model to learn more keeping generalization. 
+
+ \begin{table}[h]
+     \centering
+     \begin{tabularx}{0.7\textwidth}{|X|X|}
+          \hline
+          \textbf{Variant} & \textbf{Recognition samples} \\
+          \hline
+          Extracted word crops (before augmentation) & \textbf{\textasciitilde 60,000} \\
+          \hline
+          After augmentation (3\(\times\)) & \textbf{180,000+} \\
+          \hline
+     \end{tabularx}
+     \caption{Final dataset size for recognition (word crops)}
+     \label{tab:placeholder}
+ \end{table}
+\subsection{Data Augmentation Strategy}
+\paragraph{Handwriting-Specific Augmentation Design}
+This strategy is taken for recognizing handwriting. It helps to cope with the variations of the dataset in adverse amounts. As a result, it results with clear and readable scripts. It can also handle the complex patterns of the Bengali language scripts. Finally, these augmentations update the generalization purposes.
+
+\paragraph{Augmentation Pipeline Specification}
+Some notable changes are made in the augmented architecture like geometric changes which helps to cope with authentic writing of individuals
+\subparagraph{Geometric Transformations}
+\begin{itemize}
+    \item \textbf{Rotation:} For orientation purposes, a small rotation of $\pm7^\circ$ is made.
+    \item \textbf{Elastic Transform:} Parameters $\alpha=1.5$ and $\sigma=25$ are used to figure out the changes in the handwriting.
+    \item \textbf{Shift-Scale-Rotate:} An integrated transformation follows an 8\% shift, 15\% scaling and $7^\circ$ rotation to operate writing and scanning variety.
+    \item \textbf{Grid Distortion:} Distortion limit of 0.15 with steps 5 helps to operate paper bending or camera distortion effects.
+\end{itemize}
+
+\subparagraph{Photometric Augmentations}
+It helps to modify the image quality by ensuring proper brightness and contrast.
+\begin{itemize}
+    \item \textbf{Brightness/Contrast:} Text is collected from images at various conditions of light and environment which impacts by $\pm30$\% variation.
+    \item \textbf{Gaussian Noise:}  It is added with a 30\% probability to restore the proper image quality.
+    \item \textbf{Blur Variants:}  Gaussian blur is set to  3–7 kernels where blur with motion keeps to 5 to ensure image quality.
+    \item \textbf{Sharpening:} Add $\alpha$ to a range of [ 0.2, 0.5 ] and lightness to a threshold of [ 0.5, 1.0]  to improve the stroke.
+\end{itemize}
+
+\paragraph{Augmentation Rationale and Validation}
+Various acceptable studies confirm the efficiency of the augmentation method. These also helped to improve the model for recognizing bilingual scripts, where its main goal is to make the model adaptive and efficient for recognizing texts in numerous conditions
+
+\subsection{Training Strategies and Optimization}
+\paragraph{Multi-Model Strategy}
+The training and optimization process follows an organised approach to ensure optimal performance and effective use of computational resources. A combined training strategy is applied where three distinct detection models Original, CLAHE and High-boost are trained separately for every preprocessing. Additionally, the combined dataset is used for training a single recognition model which allows it to learn a more general representation and functions consistently in all preprocessing conditions. A highly efficient checkpointing method is utilised to efficiently handle memory while training. It maintains the top-performing model and the three newest checkpoints which reduces storage usage almost 98\% and maintains restoration and accuracy.
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{recognition_training_curves.png }
+\caption{Recognition Training Curves}
+\label{fig:E}
+\end{figure}
+\paragraph{Optimization Techniques}
+To prevent overfitting and maintain training stability, some customised optimising techniques are being used. The ReduceLROnPlateau is used for smooth use and faster and easier learning. It also changes the learning rate based on validation loss. It stops training if validation improvement hits a plateau, minimises overfitting by monitoring model performance but early stopping decreases processing time. Real-time logging and visuals does things like tracking accuracy, loss and other metrics. It helps them keep training stable, efficient, and well-optimized throughout development.
+
+\section{Preliminary Design and Design (Model) Specifications}
+\subsection{Detection Model Architecture}
+\paragraph{Detection Framework Selection}
+The detection architecture of Punolikhon is constructed on a customizable MobileNetV3 which is ideal for identifying Bengali and English handwritten forms of texts or documents. Its main purpose is to maintain a perfect equilibrium between precision rate and efficiency. For that reason it can be easily implemented with the real world scenarios where there is a limitation of hardware. But the important thing is, this model performs well enough to handle the challenges of the Bengali scripts as well as English, despite having a lot of variations. Finally, this model ensures accurate text detection from documents with numerous variations.
+
+\paragraph{Architecture Specification}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{Gemini_Generated_Image_4qt8ks4qt8ks4qt8.png }
+\caption{Detection Architecture}
+\label{fig:F}
+\end{figure}
+
+The detection architecture relies on MobileNetV3 Large which is considered as its main backbone. This backbone mesh reads features from the given images as input and plays a significant role for detection purposes. For the model to be efficient and effective, it is pre-trained via ImageNet. It also implemented SE (squeeze and excitation) attention along with blocks of inverted residuals to neglect and reduce the unnecessary features. One of the main advantages of it, is flexible and adaptable for mobile systems. As it is a lightweight tool, it can detect important features using various scales, which ensures text detection with any orientations.\\
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{Gemini_Generated_Image_hlahvfhlahvfhlah.png }
+\caption{MobileNetV3 Backbone}
+\label{fig:G}
+\end{figure}
+The head of the detection architecture works like a decoder that can easily shift the feature to a mask of fragmented parts which shows in which portion of the image the text lies. The working procedure of it is given below:\\
+
+The decoder step by step upgrades the features. After that, a pre-processing period arrives, which helps to convert the fragmented mask into an individual bounding box. This steps composed of:
+\begin{itemize}
+    \item Application of 0.35 threshold, to ensure binary masking
+    \item Identifying proper contours to map with the aligned text portions
+    \item Generating bounding boxes for each of them
+    \item Filtering to avoid false detection
+\end{itemize}
+
+\paragraph{Loss Function Design}
+The system relies on an integrated loss function to standardize the pixel quality for each of the images. As a result, it helps the system or model to know the accurate shape and location of the text from the given inputs. The total loss function is stated as:
+\[ L_{\text{total}} = \alpha \times L_{\text{BCE}} + \beta \times L_{\text{Dice}} \]
+On the other hand, Binary Cross Entropy Loss ($L_{\text{BCE}}$) ensures pixel oriented sub division, which mainly focuses on how correctly a pixel can identify its text location. The value of $\alpha$ is set to 0.7, which makes it a crucial part of total loss. It generally creates a bridge between text and pixels. Dice Loss ($L_{\text{Dice}}$) emphasizes on the accuracy of predictions vs actual. For it, the value of $\beta$ is kept to 0.3, which standardizes quality of the fragmented parts. By using both the loss function together, the system can achieve higher rate of accuracy, and precision by ensuring smoother boundaries even though the handwriting is degrading or faded.
+
+\paragraph{Training Configuration and Optimization}
+After all the mentioned method implementation, the detection model is kept under training using Adam Optimizer. Adam Optimizer can handle the learning rate automatically. Initially it is set to 1e-3 and then reduced via ReduceLROnPlateau. To get rid of the over fitting issues, weight decay is used as 1e-4. For steady and stable up gradation, $\beta$ parameter is set to 0.9 and 0.999 for Adam Optimizer. The size of the batch kept to 4 keeping in mind the limitations of GPU. During training time, epochs are kept at 100 with early patience of 15 to complete the training in due time. The most important, validation is completed after each epoch to restore the best model. To keep the training steady, gradient clipping is applied with parameter 1.0.\\
+Also, data augmented methodologies are used to perform the operation with generalization, which ensures the robustness of the model. This methodology includes:
+\begin{itemize}
+    \item \textbf{Rotation:} For orientation purposes, a small rotation of $\pm5^\circ$ along with clipping is made
+    \item \textbf{Elastic Transform:} Helps to figure out the changes in the handwriting
+    \item \textbf{Brightness/Contrast:} For fixing the quality of the image it can shift its contrast and brightness by $\pm20\%$
+    \item \textbf{Gaussian Noise and Blur:} Produces readable format by adding $\sigma = 0.01$
+    \item \textbf{Sharpening:} Improves stroke edges
+    \item \textbf{Removed:} CoarseDropout in a view to handle character structure
+\end{itemize}
+These changes increased recognition accuracy and significantly decreased overfitting.
+
+\subsection{Recognition Model Design}
+
+The recognition model employs a novel hybrid architecture called \textbf{HybridHTR\_STN\_Transformer} that combines multiple deep learning components for robust bilingual handwriting recognition. This architecture integrates spatial transformation, efficient CNN feature extraction, ResNet-style bottleneck blocks, and Transformer-based sequence modeling.
+
+\paragraph{Detailed Architecture Specification}
+
+\paragraph{HybridHTR\_STN\_Transformer Architecture}
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{Gemini_Generated_Image_riyh3nriyh3nriyh.png }
+\caption{Hybrid STN-Transformer Architecture Flowchart}
+\label{fig:H}
+\end{figure}
+
+The architecture consists of five main components:
+
+\subparagraph{1. Spatial Transformer Network (STN)}
+The STN module learns to spatially transform input images to normalize handwriting variations:
+\begin{itemize}
+    \item \textbf{Localization Network:} Two convolutional layers (3→32→64 channels) with max pooling
+    \item \textbf{Affine Transform:} Learns 6 parameters for rotation, scale, translation, and shear
+    \item \textbf{Grid Sampling:} Applies learned transformation to deskew input images
+    \item \textbf{Initialization:} Identity transform for stable training
+\end{itemize}
+
+\subparagraph{2. MobileNetV3-Small Backbone}
+Efficient pretrained CNN for feature extraction:
+\begin{itemize}
+    \item \textbf{Architecture:} Inverted residuals with squeeze-and-excitation attention
+    \item \textbf{Pretraining:} ImageNet weights for transfer learning
+    \item \textbf{Output:} 576-channel feature maps
+    \item \textbf{Advantage:} Lightweight (~2.5M parameters) yet powerful
+\end{itemize}
+
+\subparagraph{3. ResNet-style Bottleneck Blocks}
+Three bottleneck blocks with skip connections for channel reduction:
+\begin{itemize}
+    \item \textbf{Structure:} 1×1 Conv (reduce) → 3×3 Conv → 1×1 Conv (expand)
+    \item \textbf{Skip Connection:} Residual addition: $output = ReLU(conv(x) + identity(x))$
+    \item \textbf{Channel Progression:} 576 → 256 → 256 → 128
+    \item \textbf{Bottleneck Ratio:} Squeeze to 1/4 of output channels
+\end{itemize}
+
+\subparagraph{4. Transformer Encoder with Multi-Head Attention}
+Sequence modeling using standard Transformer encoder:
+\begin{itemize}
+    \item \textbf{Positional Encoding:} Sinusoidal encoding for sequence position
+    \item \textbf{Multi-Head Attention:} 4 attention heads with 128-dimensional input
+    \item \textbf{Feed-Forward Network:} 512 hidden dimensions with dropout 0.1
+    \item \textbf{Encoder Layers:} 3 stacked Transformer encoder layers
+    \item \textbf{Skip Connections:} Post-attention and post-FFN residual connections
+\end{itemize}
+
+The multi-head self-attention mechanism is computed as:
+\[
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\]
+where $d_k = 128/4 = 32$ is the dimension per attention head.
+
+\subparagraph{5. Grapheme-Based Tokenizer}
+Custom tokenizer designed for Bengali script:
+\begin{itemize}
+    \item \textbf{Vocabulary Size:} 1002 grapheme tokens
+    \item \textbf{Special Tokens:} <blank> for CTC, <unk> for unknown
+    \item \textbf{Grapheme Handling:} Proper segmentation of conjuncts, vowel signs, nukta
+    \item \textbf{Unicode Normalization:} NFC normalization for consistent encoding
+\end{itemize}
+
+\paragraph{Input Processing and Scaling}
+Before moving to the training, the input images need to be normalized through the normalization process. Every image of the input data must be reshaped and resized to a height of 128 pixels from the traditional 32 pixels. The size of the width upgrades based on the quality of the given image to fix distortion issues. Minimum width is kept 128 pixels, if less than that occurs, it is padded with zeros to match with the width size. After that part, pixel values are set to a range of [0,1] and standardize using standard deviation and mean deviation of ImageNet. The obtained values are matched with the value of VGG16 networks, which ensures a consistent model with the ability to detect any form of handwriting.
+
+\paragraph{CTC Loss Integration}
+The recognition model functions with the Connectionist Temporal Classification (CTC) loss. A token of blank (0) is given to handle alignment of character. The mean loss is calculated for reducing errors in computational works. In a view to function the model more accurately, label smoothing is implemented with 0.1 factor. This stops the model to be over confident and recognize the text more precisely.
+
+\paragraph{Training Optimization Strategy}
+The recognition technique uses Adam Optimizer for stable learning and affective performance.Initially learning rate is 2e-4 and after the validation with no improvement within 8 epochs it lessens the rate with  ReduceLRONPlateau.To overcome overfitting gradient clipping is used with a max norm of 0.5.Upto 20 epochs the training phrase continues.Batch size is set to 12  and early stopping technique is used also.Moreover, three checkpoints are restored.The full process is monitored with loss curves and accuracy .
+
+\section{Model Evaluation}
+We will utilize some evaluation metrics to assess the model's performance. These metrics provide a comprehensive evaluation of the model's detection accuracy and reliability in identifying fabric defects, and ensure a thorough, objective evaluation of our model's effectiveness in fabric defect detection. The following sections explain each metric in detail.
+
+\subsection{Precision}
+Precision measures how many of the detected objects are actually correct.
+
+where:
+\[ 
+    \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}} 
+\]
+
+\begin{itemize}
+    \item \textbf{TP (True Positives):} Correctly predicted defects.
+    \item \textbf{FP (False Positives):} Incorrectly predicted defects.
+\end{itemize}
+
+The higher the precision is, the fewer false positives there are, which makes the model more reliable. In our project, having false alarms is expensive and makes the model less accurate, which we cannot afford.
+
+\subsection{Recall}
+Recall measures how many actual defects were correctly detected.
+
+where:
+\[ 
+    \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}} 
+\]
+
+\begin{itemize}
+    \item \textbf{TP (True Positives):} Correctly predicts the defects.
+    \item \textbf{FN (False Negatives):} defects missed by model
+\end{itemize}
+
+Higher recall value shows our model is missing less detections. It makes the model more sensitive. As, missing a defect is  costly and at the same time crucial for our project.
+
+
+\subsection{F1-Score}
+F1-score keeps stability between precision and recall. F1-score balances precision and recall.
+\[ 
+    F1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} 
+\]
+
+To measure the model accuracy F1 score is used.With the help of this score we can tell how frequently the model makes the right prediction.The better F1 score, the better model as a classifier.
+
+
+\subsection{Mean Average Precision (mAP)}
+It identifies the model accuracy to detect objects by countingIoU thresholds, precision across multi classes  and precision-recall curves 
+
+where:
+\[ 
+    mAP = \frac{1}{N} \sum_{i=1}^{N} AP_i 
+\]
+
+\begin{itemize}
+    \item \textbf{N} = Number of object classes
+    \item \textbf{AP$_i$} = Average Precision for class i
+\end{itemize}
+
+By measuring mean precision among several classes and precision-recall curves it calculates the model’s recognition performance.
+\subsection{Average Intersection over Union (Average IoU)}
+Average IoU tells the overlap between truth and predicted bounding boxes. It gives an idea of how precisely the model limits the text regions.
+\[
+    \text{IoU} = \frac{\text{Area of Overlap}}{\text{Area of Union}}
+\]
+A higher IoU value denoting the predicted box closely matches the truth which indicates letter performance.The average IoU indicates the mean among all correct predictions.
+
+\subsection{False Positive Rate (FPR)}
+By False Positive Rate it is measured how frequently the model predicts incorrect word regions where nothing exists.
+
+\[
+    \text{FPR} = \frac{\text{FP}}{\text{FP} + \text{TN}}
+\]
+\begin{itemize}
+    \item \textbf{FP (False Positives):} Incorrect detections made by the model.
+    \item \textbf{TN (True Negatives):} Correctly identified non-text regions.
+\end{itemize}
+A lower FPR indicates that the detector avoids unnecessary or incorrect detections, which is crucial for precise localization of handwritten text.
+
+\subsection{Character Error Rate (CER)}
+Character Error Rate evaluates the recognition performance by comparing the predicted character sequence with the ground truth.
+\[
+    \text{CER} = \frac{S + D + I}{N}
+\]
+\begin{itemize}
+    \item \textbf{S:} Substitutions (incorrect characters)
+    \item \textbf{D:} Deletions (missing characters)
+    \item \textbf{I:} Insertions (extra characters)
+    \item \textbf{N:} Total characters in the ground truth
+\end{itemize}
+Lower CER indicates the model is recognizing characters more accurately, even for complex or degraded handwriting.
+
+\subsection{Word Error Rate (WER)}
+Word Error Rate measures the recognition accuracy at the word level, capturing substitutions, insertions, and deletions of words.
+\[
+    \text{WER} = \frac{S + D + I}{N}
+\]
+\begin{itemize}
+    \item \textbf{S:} Incorrectly predicted words
+    \item \textbf{D:} Words missed by the model
+    \item \textbf{I:} Extra words generated
+    \item \textbf{N:} Total words in the ground truth
+\end{itemize}
+A lower WER reflects better recognition capability and sentence-level coherence.
+
+\subsection{Character and Word Accuracy}
+These metrics directly measure the proportion of correctly predicted characters or words.
+\[
+    \text{Character Accuracy} = 1 - \text{CER}
+\]
+\[
+    \text{Word Accuracy} = \frac{\text{Correct Words}}{\text{Total Words}}
+\]
+Higher accuracy values mean the model is more consistent in recognizing both individual characters and complete words, which is critical for precise OCR performance.
+
+\subsection{Average Confidence}
+Average confidence measures the model’s self-assessed certainty for its predictions. It is computed by averaging the confidence scores assigned to all recognized words or characters.
+A higher average confidence reflects stronger model certainty, indicating reliable recognition performance.
+
+\subsection{Per-Language Breakdown (Bengali/English)}
+Since our model handles bilingual scripts, we calculate separate CER and WER values for Bengali and English text.
+This helps to identify language-specific performance differences and ensures that the model performs consistently across both scripts.
+
+\subsection{End-to-End (E2E) Evaluation Metrics}
+End-to-End metrics jointly assess the detection and recognition stages of the OCR pipeline.
+\begin{itemize}
+    \item \textbf{E2E Word Accuracy:} Measures how many detected and recognized words exactly match the ground truth words.
+    \item \textbf{E2E CER/WER:} Computes the overall text recognition error considering both detection and recognition stages.
+    \item \textbf{Detection Metrics (Precision/Recall/F1):} Applied again at the end-to-end level to verify whether the detected regions were accurately recognized.
+\end{itemize}
+These metrics ensure a complete assessment of the system’s performance — from identifying the handwritten text areas to producing the final reconstructed text output.
+
+\subsection{Total Loss Function}
+To make a model more improved during training,an integrated loss function is used to balance  segmentation quality and classification accuracy.Total loss is expressed as:
+
+\[
+    L_{\text{total}} = (\alpha \times L_{\text{BCE}}) + (\beta \times L_{\text{Dice}})
+\]
+\begin{itemize}
+    \item $L_{\text{BCE}}$: Binary Cross-Entropy loss is used to count the difference between true binary labels and predicted probabilities.It helps the model to correctly classify each region or pixel as word.
+    \item $L_{\text{Dice}}$: Dice loss detects  the overlay between ground-truth masks and prediction.It is helpful to improve boundary localization and to handle class imbalance. 
+    \item $\alpha$ and $\beta$: Weighting coefficients that control the relative importance of each component in the total loss.
+\end{itemize}
+This combined loss function helps the model to learn both region-level consistency via Dice loss and pixel-level accuracy via BCE.By integration this two function, the method achieves more robustness specifically for degraded text regions or uneven handwriting 

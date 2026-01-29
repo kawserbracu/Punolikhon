@@ -16,6 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from models.recognition import CRNN
+from hybrid_model import HybridHTR_STN_Transformer
 from data.tokenizer import BengaliWordOCRTokenizer
 
 
@@ -62,9 +63,25 @@ def confusion_pairs(gt: str, pr: str) -> List[Tuple[str, str]]:
     return pairs
 
 
+def greedy_ctc_decode(logits: torch.Tensor, blank: int = 0) -> List[int]:
+    # logits: (T, N=1, V) -> greedy argmax collapse
+    pred = logits.argmax(dim=-1).squeeze(1).tolist()  # length T list
+    collapsed = []
+    prev = None
+    for p in pred:
+        if p == blank:
+            prev = p
+            continue
+        if p != prev:
+            collapsed.append(p)
+        prev = p
+    return collapsed
+
+
 def main():
     ap = argparse.ArgumentParser(description='Evaluate recognition model (CER/WER/Accuracy)')
-    ap.add_argument('--model_path', type=str, required=True, help='Path to CRNN model_best.pt')
+    ap.add_argument('--model_path', type=str, required=True, help='Path to model_best.pt')
+    ap.add_argument('--model_type', type=str, default='crnn', choices=['crnn', 'hybrid'], help='Model architecture to load')
     ap.add_argument('--test_data', type=str, required=True, help='Path to recognition_test.json')
     ap.add_argument('--vocab_path', type=str, required=True, help='Path to vocab.json')
     ap.add_argument('--output_dir', type=str, required=True)
@@ -76,7 +93,10 @@ def main():
     tok = BengaliWordOCRTokenizer()
     tok.load_vocab(Path(args.vocab_path))
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model = CRNN(vocab_size=tok.vocab_size(), pretrained_backbone=False)
+    if args.model_type == 'hybrid':
+        model = HybridHTR_STN_Transformer(num_classes=tok.vocab_size(), backbone_weights=None)
+    else:
+        model = CRNN(vocab_size=tok.vocab_size(), pretrained_backbone=False)
     model.load_state_dict(torch.load(args.model_path, map_location='cpu'))
     model.to(device)
     model.eval()
@@ -125,7 +145,10 @@ def main():
             # Confidence proxy: average of per-timestep max softmax
             probs = torch.nn.functional.softmax(logits[:, 0, :], dim=-1)  # (T,V)
             conf_scores.append(float(probs.max(dim=-1).values.mean().cpu().item()))
-            dec = model.ctc_decode(logits)[0]
+            if hasattr(model, 'ctc_decode'):
+                dec = model.ctc_decode(logits)[0]
+            else:
+                dec = greedy_ctc_decode(logits)
             pred = tok.decode_indices(dec)
             gt = it.get('word_text') or ''
             # Normalize both GT and prediction to NFC to avoid Unicode composition mismatches

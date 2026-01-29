@@ -1,0 +1,115 @@
+\section{Preliminaries}
+
+Handwritten Text Recognition (HTR) is the machine-readable digital text produced from hand-written texts. From digitalising historical records, form processing, and real-time transcription to throughout many academic and professional spheres, this field is crucial. Still challenging, nonetheless, especially when working on intricate scripts like Bengali and Chinese because of their convoluted character frameworks, multiple strokes, and character similarities. Variations in individual handwriting styles, unequal spacing, broken strokes, and noise or damage in scanned documents provide further problems that can seriously lower recognition accuracy. Usually running two modes online—which logs dynamic information from pen movements—and offline, which runs stationary scanned pictures HTR systems.
+
+A powerful HTR solution, deep learning (DL) approaches show tremendous advancement over standard machine learning (ML) approaches in recent years. Unlike conventional methods depending on manually produced feature sets, Deep learning models can automatically learn high-level features straight from challenging data.
+
+We propose a two-tier deep learning method using Generative Adversarial Networks (GANs) and Convolutional Neural Network (CNN) models to reconstruct handwritten text in damaged Bengali and English documents.
+
+
+\vspace{1cm}
+\textbf{Convolutional Recurrent Neural Network (CRNN) for Text Recognition}
+We use Convolutional Recurrent Neural Network (CRNN) for reading and text recognition in damaged handwritten papers. Applications of this unique model are handwritten text recognition and scene text recognition. Usually combining the strengths of convolutional and recurrent layers, a CRNN efficiently handles textual images \cite{chinthaginjala2024enhancing}.
+
+\begin{itemize}
+    \item Convolutional Layers: Convolutional layers form the first layer of the CRNN. They are basic for computer vision applications aiming at extracting significant features from pixels. By learning to recognize the forms and patterns of individual letters and characters within the input images, these layers significantly lower the demand for hand feature engineering. Character recognition in Bangla, Chinese, Tamil, and Ethiopic scripts among other languages is accomplished with CNNs \cite{opu2024bangla}, \cite{10638048}.
+    \item Recurrent Layers (LSTM or GRU): Following the convolutional layers, recurrent layer LSTM or GRU are essential for adjusting to the orders and connections between letters, so helping the system to grasp how characters generate words and sequences.
+    \begin{enumerate}
+    \item Long Short-Term Memory (LSTM) networks are a class of recurrent neural network intended especially to manage long sequences and solve problems including vanishing and exploding gradients, so enabling long-term dependencies to be captured \cite{chinthaginjala2024enhancing}.
+    \item A condensed form of LSTM, gated recurrent units (GRU) combine input and forget gates into a single update gate, so accelerating convergence speed and reducing parameters while preserving equivalent performance. More robust to noise than LSTMs, GRUs can run and train faster. Even if some characters are broken or absent, the CRNN can enable the system to precisely read handwriting by using these recurrent layers \cite{chinthaginjala2024enhancing}. Usually fed into a Connectionist Temporal Classification (CTC) layer, which decodes the output text and computes loss values during training, the recurrent layers produce Simplifying the training process for handwritten text, CTC helps the model to learn from sequences of varying length without explicit alignment between input images and their matching labels\cite{9370100}.
+    \end{enumerate}
+    \vspace{1cm}
+    \textbf{Generative Adversarial Network (GAN) for Handwriting Reconstruction}
+    
+    After the initial identification phase, we reconstruct missing or unidentified handwritten text using a Generative Adversarial Network (GAN) . GANs become more and more important for their capacity to create realistic images due to  image denoising and image to image translation \cite{dutta2022terahertz}.
+    
+    A GAN model's working process consists essentially in two components:
+    \begin{enumerate}
+    \item Generator: Drawing the missing strokes or reconstructing the damaged handwriting sections falls to this component of the GAN \cite{10352112}.
+    \item Discriminator: This element separates real and synthetic generated images by functioning as a critic. By cross-checking if the generator produced looks real . By means of this competitive process, by doing it again and again the generator keeps raising its capacity to generate realistic handwriting reconstructions.
+    \end{enumerate}
+    
+    Using the GAN model should enable us to assist the system in naturally-looking handwriting . It would fill in the voids left by damaged or outdated documents. For historical records where noise, degradation, and variability (such as smudges, blurs )are frequent difficulties, this is especially important. GANs can also be used to create synthetic paired noisy and clean images. These may subsequently be used to train supervised deep learning models for denoising and reconstruction. Even it will consider the difficulty and expense of obtaining big paired datasets for training. This method addresses data shortage, a prevalent issue in deep learning implementations for particular historical or complex scripts.
+
+    
+\end{itemize}
+
+
+
+
+\section{Review of Existing Research}
+
+Handwritten character recognition (HCR) is an important area of research, particularly for its applications in medical records, ancient manuscripts, and general document processing. Recent advancements in machine learning and deep learning have significantly improved the performance of HCR systems. This review discusses some recent papers that focus on HCR in various domains. The papers employ different deep learning architectures, including Convolutional Neural Networks (CNNs), Long Short-Term Memory (LSTM) networks, and federated learning.Here we are going to address the challenges posed by noisy, messy, and complex handwritten characters.
+
+Tabassum in 2022 presents a machine learning-based approach for recognizing handwritten medical terms, which is crucial for ensuring accurate prescriptions in healthcare settings in developing countries \cite{tabassum2022medical}. Given that most doctors in Bangladesh still rely on handwritten prescriptions.The authors highlight the significant issue of illegible handwriting that leads to errors in medical prescriptions. This paper introduces a novel data augmentation technique Rotation, Shifting, and Stretching (RSS) which is applied to increase the sample size and improve model robustness. With the RSS augmentation, the model achieves an average accuracy of 93.0 percent, showing a notable improvement of 19.6 percent over models that did not use data expansion \cite{tabassum2022medical}.
+.
+
+The authors employ a Bidirectional Long Short-Term Memory (BiLSTM) network to process the sequence data of medical terms. This choice is motivated by the ability of LSTMs to effectively handle sequential data and capture the temporal dependencies inherent in handwriting. The smartpen proposed in this work could potentially reduce medical errors and save costs by digitizing prescriptions in real-time. This work illustrates the potential of deep learning in assisting doctors in improving their workflow and minimizing the impact of poor handwriting in medical prescriptions
+.
+
+Krithiga in 2023 focuses on the hardships of recognizing ancient Tamil characters, particularly, the Vattezhuthu script, which evolved significantly over the centuries. As they were written on materials like stone or palm leaves, the process of digitization of ancient manuscripts is very challenging because of the deteriorated state of the texts. The authors significantly discuss numerous preprocessing ideas like feature extraction, and denoising to deal with the degradation of ancient characters \cite{10352112}.
+.
+
+The paper reviews CNN and ResNet architectures which shows significant results in categorizing ancient Tamil characters. It also analyses the significance of proper dataset creation and provides us the scarcity of designated ancient text data. Researchers should synthesize new datasets or increase existing ones to address the limited availability of training data. The models discussed in the paper are focused on the segmentation of ancient text and turns them into recognizable characters.They employ techniques like horizontal projection analysis and generative adversarial networks (GANs) for improving segmentation accuracy. The paper focuses on the complexity of dealing with overlapping text as well as the challenges introduced by the diversity in writing styles and materials\cite{10352112}.
+.
+
+This comprehensive review not only highlights the technical challenges but also the future scope of developing more robust systems that can handle variations in ancient scripts. The importance of deep learning for historical text recognition is underscored particularly as it offers a means of preserving historical records for future generations \cite{10352112}.
+
+Kim introduces a novel federated learning-based model for improving the performance of Chinese character recognition. They address the issue of messy handwriting, which is prevalent in Chinese handwriting and significantly reduces the accuracy of traditional Optical Character Recognition (OCR) systems \cite{10866861}. Their method classifies characters as either neat or messy. It uses a federated learning approach to handle data privacy concerns. By training models on local devices and averaging the model weights they show that federated learning can improve the recognition performance while protecting user data \cite{10787009}.
+
+
+The paper compares their federated learning approach with global and local learning models.They show that their method outperforms existing approaches including FedAVG with a 301.2\% improvement in accuracy and a 241.54\% increase in the area under the curve (AUC) score. The authors specifically use EfficientNetB0 for the classification task which allows the model to achieve high performance even with limited data. The paper also employs various deep learning models such as ResNet50V2 and Swin Transformer in order to compare their performance in classifying messy handwritten Chinese characters.
+
+
+The mixture of federated learning is remarkable as it helps to improve the model without requiring data.It needs to be uploaded to a central server which addresses privacy concerns. This federated approach is a vital contribution of the paper showing how dispensed learning can be. It is used to improve handwriting recognition systems especially in environments where data privacy is prioritized.
+
+
+Murali an author in 2025 proposes a Deep Progressively Learning Model (HCR-DPLM) for noisy handwritten character classification specifically for offline handwritten text recognition. The model focuses on overcoming challenges in noise removal and character segmentation.They are key obstacles in offline handwritten recognition. The authors propose a transfer learning strategy which leverages pre-trained networks for feature extraction that helps in reducing the need for large datasets. This approach improves the model’s core ability by allowing it to work efficiently with smaller datasets.
+\cite{10883382}.
+
+The authors highlight that the pixel-level classifier employed in their method.It is key to effectively removing noise from handwritten character images.They exhibit that their approach significantly improves sustaining accuracy particularly when dealing with those noisy data.
+
+
+Dutta  uses deep learning to enhance terahertz (THz) imaging specifically focusing on its application in non-destructive historical document analysis. THz imaging is valuable for examining fragile documents without causing damage.It often suffers from noise, especially in high-speed imaging scenarios. To address this issue, the authors apply an unsupervised CycleGAN model to generate paired noisy and clean THz images, followed by a supervised Pix2pixGAN model for image denoising. Their results show that, after the denoising process 99\% of characters on Xuan paper are clearly recognizable and 61\% on standard paper are sufficiently clear. These findings highlight the potential of deep learning to improve the quality of THz images, enabling more effective analysis of historical documents without causing harm to the artifacts \cite{dutta2022terahertz}.
+
+Ouyang in 2024 had a thesis showing ChemReco, a deep learning-based tool designed for recognizing hand-drawn chemical molecular structures, particularly those involving carbon, hydrogen, and oxygen atoms. Their model addresses the need for efficient conversion of hand-drawn chemical structures into machine-readable formats like SMILES codes which are crucial for computational analysis in chemistry.  To take care of the lack of real training data, they generate and depend on the synthetic images of hand-drawn figures. Finally, their model uses a special encoder-decoder design consisting of EfficientNet and Transformer networks, which helps to achieve a high accuracy of 96.9\%. For that, ChemReco is very useful for the chemical research field and also for educational purposes. It can also accomplish tasks like automatically checking and grading hand-drawn diagrams of chemistry of the students.\cite{ouyang2024chemreco}.
+
+All the studies mentioned above collectively showcase the impact of deep learning techniques across various fields. From enhancing handwritten script recognition in different languages to improving non-destructive imaging of historical documents and recognizing chemical molecular structures,the advancements present by these authors highlight the growing potential of deep learning to solve complex real-world problems. Their use of data augmentation, synthetic datasets and advanced neural network architectures underscores the importance of these strategies in addressing challenges like data scarcity, handwriting variations and image noise.
+
+These studies collectively underscore the continued evolution of HCR techniques where CNNs, GANs and federated learning approaches play vital roles in addressing the challenges of noise, degradation and handwriting variability. Hybrid approaches that integrate the strengths of multiple models such as combining CNNs with GANs are also under exploration.However,these approaches face limitations with highly complex handwriting styles like cursive or heavily overlapped characters.
+
+\section{Summary of Key Findings}
+
+Recent developments in HCR (handwritten character recognition) have enormous impacts on some areas of ancient manuscript preservation, medical prescriptions, and most importantly, identifying difficult styles of handwriting. Some models of Deep Learning (DL), like CNNs and BiLSTMs, play a significant role by adapting with the noisy and noisy samples. They in fact make the model more adaptive and accurate. In low resource conditions, HCR enables digitization at real time of medical prescriptions using processes like Bidirectional LSTMs, which are really helpful for the complex process, and mixed language settings.
+
+
+For the preservation of ancient Tamil manuscripts, deep learning (DL) helps to recognize and solve the problems of fragmented and damaged texts. They use some models like ResNet, CNNs, along with some notable processes like pre-processing and augmentation of data. It helps the model to improve its segmentation and classification. Furthermore, GANs play a vital role by handling the overlapped text and various patterns of writing. Another model, federated learning, boosts up the messy Chinese character recognition and ensures an improved OCR accuracy.
+
+
+Deep learning (DL) significantly advances handwriting identification in multiple languages. Complex texts like Amharic, Tamil can also be identified using deep learning. Similarly, by adding a different model that combines RNNs, CNNs can easily handle any diverse styles of handwriting with maximizing accuracy. It also enables scanning of documents by an improved terahertz (THz) image. Moreover, it enhances the identification of chemical structures (hand-drawn) for the use of Transformer networks and EfficientNet. The mentioned advancements of deep learning (DL) shows the wide range of impact on various fields like healthcare, chemical research, and historical preservation. It will definitely lead to more efficient and more accurate identification systems in our day to day life use.
+
+
+Finally, some notable improvements in the field of handwriting recognition have been ensured by the use of some models like BiLSTMs, CNNs of deep learning \cite{10773805}. This happens because of their effective noise handling procedure. It can also adapt with any complex writings. These improvements show the potential to change areas like document preservation of historical places, healthcare, chemical structure identification, and bilingual or multilingual writing recognition. It also ensures faster, accurate, and efficient systems for real-world use.
+
+
+\begin{table}[h]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|}
+        \hline
+        \textbf{Author} & \textbf{Year Published} & \textbf{Result/Findings} \\
+        \hline
+        M. Mohd, F. Qamar, I. Al-Sheikh and R. Salah. & 2021  & A new public Quranic OCR database including diacritical text. Outperforming current OCR systems on this complex script, their CNN-RNN model attained 98\% accuracy (95\% WRR, 99\% CRR). While keeping same accuracy, it discovered GRU-based models were more efficient in terms of memory and time than LSTM.
+        \\
+        \hline
+        R. Malhotra and M. T. Addis & 2024 & Combines CNNs and RNNs (BGRU) with CTC loss, addressing data scarcity via augmentation1. The model achieved a promising 2.84\% Character Error Rate (CER) and 9.75\% Word Error Rate (WER), significantly advancing Amharic OC
+
+        \\
+        \hline
+        M. -S. Kim, C. -H. Son and S. -H. Choi      & 2025       & When EfficientNetB0 was used, it got 301.2\% better at passing tests and 241.54\% better at AUC. This classification raised OCR match rates by as much as 7.14\%, which stopped mistakes from happening. Stroke thickness and spacing that stays the same are two important differences.
+        \\
+        \hline
+        
+    \end{tabularx}
+    \caption{A table of our key findings}
+    \label{tab:example}
+\end{table}

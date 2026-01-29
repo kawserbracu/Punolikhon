@@ -1,0 +1,47 @@
+\section{Summary}
+This thesis presented BAOCR, a comprehensive bilingual Optical Character Recognition system for Bengali-English document processing. The system employs a novel hybrid deep learning architecture that achieves state-of-the-art performance on Bengali handwritten text recognition.
+
+\subsection{Key Contributions}
+\begin{enumerate}
+    \item \textbf{Novel Hybrid Architecture:} Developed HybridHTR\_STN\_Transformer combining:
+    \begin{itemize}
+        \item Spatial Transformer Network (STN) for automatic input normalization
+        \item MobileNetV3-Small backbone for efficient feature extraction
+        \item ResNet-style bottleneck blocks with skip connections
+        \item Transformer encoder with 4-head multi-head self-attention
+    \end{itemize}
+    
+    \item \textbf{Grapheme-Based Tokenization:} Implemented custom tokenizer with 1002 tokens specifically designed for Bengali script complexity, handling conjuncts, vowel signs, and diacritics.
+    
+    \item \textbf{Unicode Normalization Discovery:} Identified and resolved critical Unicode NFC normalization issue affecting Bengali OCR evaluation, contributing +11\% accuracy improvement.
+    
+    \item \textbf{Strong Performance:} Achieved \textbf{82.3\% word accuracy} and \textbf{8.97\% Bengali CER} on a test set of 13,152 samples, with 93.4\% average prediction confidence.
+\end{enumerate}
+
+\subsection{Significance}
+Bengali is one of the most spoken languages in the world, yet OCR solutions for Bengali remain limited compared to other major languages. This work addresses this gap by providing:
+\begin{itemize}
+    \item An efficient architecture deployable on consumer hardware (MobileNetV3 backbone)
+    \item Open-source implementation for community benefit
+    \item Comprehensive documentation for reproducibility
+    \item Foundation for future Bengali NLP research
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+    \item Limited English test samples (only 2 in test set) prevent robust English evaluation
+    \item Beam search decoding too slow for practical deployment
+    \item Performance degrades on severely degraded or unusual handwriting styles
+\end{itemize}
+
+\subsection{Future Directions}
+The BAOCR system provides a solid foundation for future improvements:
+\begin{itemize}
+    \item Integration of language models for constrained decoding
+    \item Expansion to line-level and paragraph-level recognition
+    \item Mobile deployment through model quantization
+    \item Extension to other Indic scripts sharing similar characteristics
+\end{itemize}
+
+\section{Final Remarks}
+This thesis demonstrates that high-accuracy Bengali OCR is achievable with modern deep learning techniques. The combination of spatial transformation, efficient CNN backbones, attention mechanisms, and proper Unicode handling provides a robust solution for digitizing Bengali documents. We hope this work contributes to the preservation and accessibility of Bengali written heritage for future generations.

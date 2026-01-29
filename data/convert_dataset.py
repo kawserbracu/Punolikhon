@@ -126,6 +126,14 @@ def resolve_local_image(images_dir: Path, img_hint: str) -> Path | None:
                 return p
     except Exception:
         pass
+    # Try same stem with alternative extensions (useful after bulk .jpg conversion)
+    alt_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
+    try:
+        for p in images_dir.rglob('*'):
+            if p.is_file() and p.stem.lower() == stem and p.suffix.lower() in alt_exts:
+                return p
+    except Exception:
+        pass
     # Try suffix match: local file might be the tail after a prefix (e.g., 'feefbf94-Unknown-1.jpeg')
     name_lower = name.lower()
     try:

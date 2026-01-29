@@ -1,0 +1,57 @@
+# Exclude all image files (anywhere)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.svg
+*.ico
+*.heic
+*.heif
+
+# Visualization assets (code-only)
+curvesfigures/
+sample_images/
+
+# Exclude datasets / outputs (code-only repo)
+raw/
+out/
+runs/
+stupid_again/
+d1/
+d2/
+d3/
+d4/
+d5/
+d6/
+d5_annotations/
+d6_annotations/
+*_annotations/
+*.jsonl
+
+# Model checkpoints / large binaries
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npz
+*.npy
+*.zip
+
+# Common generated artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

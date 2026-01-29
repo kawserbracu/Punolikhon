@@ -1,0 +1,61 @@
+% Following command is used to created grouped signature line for Four Authors
+\newcommand*\wildcard[2][6cm]{\vspace{1cm}\parbox{#1}{\hrulefill\par#2}} 
+
+% A "parbox{}{}" is a box whose contents are created in paragraph mode. 
+% "hrulefill{} to chance thickness of underline"
+
+\section*{Declaration}
+
+It is hereby declared that
+
+\begin{enumerate} % begin{enumerate} function to create numbered list
+  \item The thesis submitted is our own original work while completing degree at Brac University.
+  \item The thesis does not contain material previously published or written by a third party, except where this is appropriately cited through full and accurate referencing.
+  \item The thesis does not contain material which has been accepted, or submitted, for any other degree or diploma at a university or other institution.
+  \item We have acknowledged all main sources of help.
+\end{enumerate}
+
+\vspace{1cm}
+\textbf{Student’s Full Name \& Signature:} % Testbf{} for Bold
+
+\begingroup
+
+    \begin{center}
+        \begin{minipage}{6cm}
+            \centering
+            \includegraphics[height=1.5cm]{core/Sanju.png}
+            \wildcard[\linewidth]{\centerline{Sanjana Zaman} ~\\ \centerline{21201051}}
+        \end{minipage}
+        \hspace{2cm}
+        \begin{minipage}{6cm}
+            \centering
+            \includegraphics[height=1.5cm]{signatures/Kawser_e.png}
+            \wildcard[\linewidth]{\centerline{Md. Kawser Alam Noman} ~\\ \centerline{22101761}}
+        \end{minipage}
+
+        \vspace{1cm}
+
+        \begin{minipage}{6cm}
+            \centering
+            \includegraphics[height=1.5cm]{signatures/Raiyan.png}
+            \wildcard[\linewidth]{\centerline{Khandoker Sakib Raiyan} ~\\ \centerline{22201597}}
+        \end{minipage}
+        \hspace{2cm}
+        \begin{minipage}{6cm}
+            \centering
+            \includegraphics[height=1.5cm]{signatures/Sulaiman.png}
+            \wildcard[\linewidth]{\centerline{Md. Sulaiman Hossain} ~\\ \centerline{20301010}}
+        \end{minipage}
+    \end{center}
+
+\endgroup
+
+
+
+
+\pagebreak
+
+
+
+
+

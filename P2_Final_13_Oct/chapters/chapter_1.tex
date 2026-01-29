@@ -1,0 +1,109 @@
+%\section{Introduction}
+\section{Background} 
+For preserving or restoring education, culture and history handwritten documents play a magnificent role. Numerous Bengali and English official records, manuscripts, academic files persist only in the form of handwritten documents. Over the years, these necessary documents often get faded, stained or torn, making them impossible for readers to read and understand. Conceptual OCR model performs very well for clear printed texts but it fails when the documents are in handwritten form, because Bengali handwriting has complex scripts, they have numerous compound signs, characters, vowels, and specific diacritics. 
+To overcome these challenges, deep learning models have become so popular and accepted. Models like Convolutional Recurrent Neural Networks (CRNN) are useful and adaptable for recognizing sequential handwriting.This paper combines both the methodologies in a unique way in a framework named Punnolikon, for detecting and reconstructing damaged Bengali and English handwritten texts.
+
+
+
+\section{Rational of the Study or Motivation}
+The motivation arises from the insufficient OCR solutions for the torn or damaged handwritten texts, also for the bilingual texts. The models that exist are often trained on only one single language and clear datasets. As a result, they do not have the ability to manage or handle degraded or noisy inputs. So, it is clear that there is a need in Bangladesh along with other South Asian regions for a system that can sustainably and automatically restore and digitize ancient or old handwritten documents written in both the Bengali and English languages. 
+
+
+\section{Problem Statement}
+Most of the OCR methods cannot identify and recognize the handwriting from the torn, noisy pages. Additionally, addition of bilingual concepts create more complexity because, here now, OCR must identify two different things from the same image. Also, when fading, or damaging happens, it leads to a completely incomplete  recovery because important portions of the text are lost. Therefore, a model required which depends on deep learning concepts, so that it can restore the important documents as well as recognize bilingual handwriting. 
+
+
+
+
+ \section{Objective}
+The ultimate purpose of this research is to construct a reliable and adaptive bilingual OCR engine model that can easily read, detect and recognize both the Bengali and English handwritten text, even if the data persists in damaged condition.
+
+The fundamental objective of this model are : 
+
+
+\begin{enumerate}
+    \item  To create and develop a two tier deep learning oriented model which combines custom MobileNetV3  for detecting text and CRNN with multi head attention for recognizing the text.
+    \item To upgrade the quality of the image with some notable preprocessing techniques like CLAHE and High Boost Filtering which removes noise and other distortion.
+    \item To run and perform the model accurately and efficiently via data augmentation
+    \item To train the model with diverse variations by dataset expansion and optimizes the model by using label smoothing, learning rate for accurate performance.
+    \item To evaluate and measure the evaluation using notable OCR metrics like CER, WER, Recall, mAP, F1 score metrics.
+ 
+\end{enumerate}
+In short, we aim to construct an effective and adaptive OCR model that can read and restore old Bengali and English documents automatically, even though the documents are faded or distorted.
+
+
+
+\section{Methodology in Brief }
+
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\linewidth]{detection_architecture_diagram.png }
+\caption{Flow diagram of image detection}
+\label{fig:A }
+\end{figure}
+
+This research focuses on a two-tier deep learning approach which helps to identify both the Bengali and English form of documents. The model basically performs two types of jobs - detection and recognition.
+
+
+\textbf{DETECTION MODEL:}
+At the very first stage, it works by detecting the actual position of text in the given input image. For this work to be done accurately, YOLOv8 (You Only Look Once version 8) architecture is employed for real-time text localization. The detection module uses CSPDarknet backbone with PANet for multi-scale feature fusion, enabling accurate bounding box prediction for text regions. For gaining accuracy and efficiency, preprocessing techniques including CLAHE and High Boost filtering are applied to handle various image conditions.
+
+
+
+\textbf{RECOGNITION MODEL:}
+
+At the recognition stage, the model uses a novel hybrid architecture called \textbf{HybridHTR\_STN\_Transformer} combining multiple deep learning components:
+\begin{enumerate} 
+\item \textbf{Spatial Transformer Network (STN):} Learns affine transformations to deskew and normalize handwriting variations automatically.
+\item \textbf{MobileNetV3-Small Backbone:} Efficient pretrained CNN for feature extraction with 576-channel output.
+\item \textbf{ResNet-style Bottleneck Blocks:} Three bottleneck blocks with skip connections (residual connections) for channel reduction (576→256→256→128), following the classic 1×1→3×3→1×1 convolution pattern.
+\item \textbf{Transformer Encoder:} 3-layer encoder with 4-head multi-head self-attention mechanism and sinusoidal positional encoding for sequence modeling.
+\item \textbf{Grapheme Tokenizer:} Custom tokenizer with 1002 tokens designed specifically for Bengali script, handling conjuncts, vowel signs, and Unicode normalization.
+\end{enumerate}
+
+The system is trained with CTC (Connectionist Temporal Classification) loss, enabling alignment-free training. A critical contribution is the implementation of Unicode NFC normalization, which resolved grapheme cluster comparison issues and improved accuracy by 11\%. The final system achieves \textbf{82.3\% word accuracy} and \textbf{8.97\% Bengali CER} on a test set of 13,152 samples \cite{zhu2025}, \cite{10328604}.
+
+\vspace{2\baselineskip}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1 \linewidth]{recognition_1_5.jpeg }
+\caption{Flow diagram of image recognition}
+\label{fig: B  }
+\end{figure}
+
+
+
+
+\section{Scopes and Challenges}
+This research where the main task is identifying handwritten forms of documents faces a lot of challenges and complexities.
+ Problems with various handwriting : The first and foremost problem arises with the variations of handwriting of individuals for any single scripts\cite{10109655}, \cite{chinthaginjala2024enhancing}. This includes multiple strokes and structural similarities in Chinese characters, diverse sizes, styles, and structural complexity in Tamil, and the presence of 'hamzas' and 'dots' complicating Arabic, particularly Quranic literature with its prevalent diacritics \cite{10787009}. Amharic and Bangla scripts are also challenging due to small shape changes and diverse writing styles \cite{opu2024bangla}, \cite{10638048} . Even hand-drawn chemical structures are troublesome due to their many styles and poor image quality\cite{ouyang2024chemreco}. Given the wide range of variables, achieving high accuracy is generally difficult \cite{10247013}.
+
+
+ Data Scarcity and Quality Limitations: A major problem is that there aren't many large, publicly available datasets for a lot of languages and especially Bengali. There have been very little work done on recovering handwritten Bengali scripts digitally. THz image acquisition for historical documents is expensive and takes a long time, which makes it hard to get the data \cite{dutta2022terahertz}. Also, real-life historical documents often have noise, damage, and handwriting that is hard to read \cite{boillet2022robust}.
+
+
+Problems with image processing and segmentation: It's hard to split up text lines in old documents because the fonts, styles, and degradation are all different \cite{jindal2023textline},\cite{10352112}. This often results in overlapping characters or touching bounding polygons that merge lines and make it hard to recognize them correctly. THz images specifically suffer from speckle noise and high-intensity artifacts.
+
+
+
+
+
+  Performance and Generalization of Deep Learning Models:Deep learning models are often big and need a lot of computing power, which makes them hard to use on devices with limited resources. They often aren't strong enough and can't be used on new documents or compressed images. They also tend to overfit when the data is small or not evenly spread out \cite{10787009}.
+
+
+  Evaluation and Compatibility : As usual, the regular way of pixel oriented architecture suffers in case of extracting features, as a result, it brings incomplete results. As the results are corrupted and incomplete, it is not possible to compare the system’s performance for further approaches \cite{opu2024bangla}.
+
+  Real Life Use : One of the unsung major problems is adapting this system into a limited source of GPU. Because, in its underneath, a lot of work is happening other than text recognition like learning, knowing the meaning, calculating probabilities for ensuring biases \cite{9370100}.
+
+
+
+
+
+
+
+
+
+
+
+

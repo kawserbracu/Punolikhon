@@ -36,23 +36,33 @@ def apply_highboost(img):
     return to3(high)
 
 
+def apply_org2(img):
+    """MNIST-like cleanup: background normalization + Otsu threshold."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    bg = cv2.medianBlur(gray, 21)
+    normalized = cv2.normalize(cv2.subtract(gray, bg), None, 0, 255, cv2.NORM_MINMAX)
+    _, th = cv2.threshold(normalized, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return to3(th)
+
+
 def process_one(src: Path, dst_img_dir: Path, mode: str) -> Tuple[str, bool]:
     try:
-        if mode == 'original':
-            # copy
-            dst = dst_img_dir / src.name
-            shutil.copy2(src, dst)
-            return str(dst), True
         img = cv2.imread(str(src))
         if img is None:
             return str(src), False
-        if mode == 'clahe':
+        if mode == 'original':
+            out = img
+        elif mode == 'org2':
+            out = apply_org2(img)
+        elif mode == 'clahe':
             out = apply_clahe(img)
+        elif mode == 'clahe_org2':
+            out = apply_clahe(apply_org2(img))
         elif mode == 'highboost':
             out = apply_highboost(img)
         else:
             return str(src), False
-        dst = dst_img_dir / src.name
+        dst = dst_img_dir / f"{src.stem}.jpg"
         cv2.imwrite(str(dst), out)
         return str(dst), True
     except Exception:
@@ -65,7 +75,7 @@ def preprocess_split(input_dir: Path, output_base: Path, mode: str):
     img_out = out_split / 'images' / split_name
     ensure_dir(img_out)
 
-    images = [p for p in input_dir.iterdir() if p.suffix.lower() in {'.jpg', '.jpeg', '.png', '.bmp'}]
+    images = [p for p in input_dir.iterdir() if p.suffix.lower() in {'.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp'}]
     with Pool(max(1, cpu_count() - 1)) as pool:
         for _ in tqdm(pool.imap_unordered(partial(process_one, dst_img_dir=img_out, mode=mode), images), total=len(images), desc=f'{mode}:{split_name}'):
             pass
@@ -82,14 +92,14 @@ def main():
 
     # If input_dir contains d1..d4, process each; else treat input_dir itself as images folder
     splits = []
-    for s in ('d1', 'd2', 'd3', 'd4'):
+    for s in ('d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'raw'):
         cand = input_dir / s
         if cand.exists() and cand.is_dir():
             splits.append(cand)
     if not splits:
         splits = [input_dir]
 
-    for mode in ('original', 'clahe', 'highboost'):
+    for mode in ('original', 'org2', 'clahe', 'clahe_org2', 'highboost'):
         for s in splits:
             preprocess_split(s, output_base, mode)
 

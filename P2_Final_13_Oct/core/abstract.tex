@@ -1,0 +1,11 @@
+\section*{Abstract}
+This thesis presents BAOCR, a comprehensive bilingual Optical Character Recognition (OCR) system designed for Bengali-English document processing. The system employs a novel hybrid deep learning architecture combining Spatial Transformer Networks (STN) for input normalization, MobileNetV3-Small backbone for efficient feature extraction, ResNet-style bottleneck blocks with skip connections for channel reduction, and Transformer encoders with multi-head self-attention for robust sequence modeling. The recognition module utilizes a grapheme-based tokenization approach specifically designed for the complex Bengali script, handling conjunct consonants, vowel signs, and Unicode normalization challenges.
+
+The proposed architecture achieves \textbf{82.3\% word accuracy} and \textbf{8.97\% Character Error Rate (CER)} on Bengali text recognition, evaluated on a test set of 13,152 word samples. A critical contribution of this work is the identification and resolution of Unicode normalization issues affecting Bengali OCR evaluation, which alone improved accuracy by 11\%. The system demonstrates strong performance with 88.4\% character accuracy and 93.4\% average prediction confidence.
+
+The detection module employs YOLOv8 for text localization, while the recognition pipeline processes word crops through the hybrid STN-CNN-Transformer architecture trained with CTC loss. The complete system provides an end-to-end solution for digitizing Bengali-English handwritten and printed documents, with potential applications in document archival, administrative digitization, and educational resource preservation.
+
+\vspace{1cm}
+\textbf{Keywords:} 
+Handwritten Text Recognition, Bengali-English OCR, Deep Learning, Spatial Transformer Network, MobileNetV3, Multi-Head Attention, Transformer Encoder, Grapheme Tokenization, CTC Loss, ResNet Bottleneck
+\pagebreak

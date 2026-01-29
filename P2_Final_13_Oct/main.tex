@@ -1,0 +1,176 @@
+\documentclass[12pt]{report}
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{bengali}
+\newfontfamily{\bengalifont}{Noto Sans Bengali}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{lipsum}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage[backend=biber,style=ieee,sorting=none,defernumbers=true]{biblatex}
+\addbibresource{bibliography/references.bib}
+\usepackage{epstopdf}
+\epstopdfsetup{update}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{nomencl}
+\makenomenclature
+\usepackage{amsmath}
+% other packages
+\usepackage[hidelinks,breaklinks=true]{hyperref} % <- load this last
+\usepackage{cleveref} % or natbib or biblatex
+
+
+
+% Add these lines to ensure proper citation processing
+\ExecuteBibliographyOptions{maxcitenames=2,mincitenames=1}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\ExecuteBibliographyOptions{defernumbers=true}
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburlucpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+
+
+\geometry{
+    a4paper,
+    left=1 in,
+    right=1 in,
+    top=1in,
+    bottom=1in
+}
+
+
+\def\UrlBreaks{\do\/\do-}
+
+
+\AtEveryBibitem{%
+  \ifboolexpr{
+    test {\ifentrytype{online}}
+    or
+    test {\ifentrytype{misc}}
+  }
+  {\renewbibmacro*{url+urldate}{%
+    \printtext[urldate]{%
+      \newunit\newblock
+      \usebibmacro{url}%
+      \iffieldundef{urlyear}
+        {}
+        {\setunit*{\addspace}%
+         \printurldate}}%
+  }}
+  {}
+}
+
+
+\renewcommand{\UrlFont}{\small\ttfamily}
+
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em} % Optional: space between paragraphs
+% \renewcommand{\raggedright}{\centering} % DO NOT use this! (for reference only)
+
+
+\begin{document}
+
+
+\thispagestyle{empty} % removes page number from title page
+\input{core/titlepage} % Add title page
+\cleardoublepage
+
+
+\pagenumbering{roman} % Roman numbers to be use all pages before Chapter 1
+
+
+%*******************************************************************
+% TOC = Table of Contents
+% The hyperref makes Title page No. 1 entry in the TOC
+% In order to properly link  all section in TOC "phantomsection" command used
+%  see below link for details on "addcontentsline"
+% http://www.emerson.emory.edu/services/latex/latex_162.html
+% "input" command to add files
+% "Ethics Statement" & "Dedication" page are Optional; you may omit this two page if you want
+% Please do not change the order of listings in TOC
+%*******************************************************************
+\phantomsection
+\addcontentsline{toc}{chapter}{Declaration}
+\input{core/declaration}
+
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Approval}
+\input{core/approval}
+
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Ethics Statement}
+\input{core/ethics_statement}
+
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
+\input{core/abstract}
+
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Dedication}
+\input{core/dedication}
+
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Acknowledgment}
+\input{core/acknowledgement}
+
+
+\renewcommand{\contentsname}{Table of Contents} % Rename TOC name from Contents to Table of Contents
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Table of Contents} % Add Table of Contents in TOC
+\tableofcontents % To  generation of the Table of Contents
+
+
+\listoffigures % To  generation of the List of Figure
+\listoftables % To  generation of the Tables of Figure
+
+
+\printnomenclature % TO  generation of the Nomenclature file
+\addcontentsline{toc}{chapter}{Nomenclature}
+\cleardoublepage
+
+
+\pagenumbering{arabic} % To use page number 1,2,3 ..
+
+
+\chapter{Introduction}
+\input{chapters/chapter_1.tex}
+
+
+\chapter{Literature Review}
+\input{chapters/chapter_2.tex}
+
+\chapter{Requirements, Impacts and Constraints}
+\input{chapters/chapter_3_new.tex}
+
+\chapter{Proposed Methodology}
+\input{chapters/chapter_4}
+
+\chapter{Result Analysis}
+\input{chapters/chapter_result}
+
+\chapter{Conclusion}
+\input{chapters/chapter_conclusion}
+
+\nocite{*}
+\printbibliography[title=Bibliography]
+
+
+\end{document}

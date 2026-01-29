@@ -157,6 +157,8 @@ def main():
     tok = BengaliWordOCRTokenizer()
     tok.load_vocab(Path(args.vocab_path))
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    if device.type == 'cuda':
+        torch.backends.cudnn.benchmark = True
     model = CRNN(vocab_size=tok.vocab_size(), pretrained_backbone=True)
     model.to(device)
 
@@ -170,8 +172,13 @@ def main():
     val_ds = RecDataset(val_json, vocab_path=Path(args.vocab_path), augment=False)
 
     # Batch size 12 for larger combined dataset (reduced model size allows slightly larger batches)
-    train_loader = DataLoader(train_ds, batch_size=12, shuffle=True, num_workers=0, collate_fn=collate_fn)
-    val_loader = DataLoader(val_ds, batch_size=12, shuffle=False, num_workers=0, collate_fn=collate_fn)
+    # Use worker processes + pinned memory to keep GPU fed.
+    train_loader = DataLoader(
+        train_ds, batch_size=12, shuffle=True, num_workers=4, pin_memory=True, collate_fn=collate_fn, persistent_workers=True
+    )
+    val_loader = DataLoader(
+        val_ds, batch_size=12, shuffle=False, num_workers=4, pin_memory=True, collate_fn=collate_fn, persistent_workers=True
+    )
 
     # Patience 25, gradient clipping 5.0, label smoothing 0.1, keep only last 3 checkpoints
     trainer = RecTrainer(model, optimizer, scheduler, patience=25, save_dir=out_dir, 
@@ -192,6 +199,7 @@ def main():
         _ = trainer.ctc(log_probs, flat_targets, scaled_ilens, target_lengths)
 
     max_epochs = 200  # Increased to 200 as requested
+    min_epochs = 30
     for epoch in range(1, max_epochs + 1):
         tr_loss = trainer.train_epoch(train_loader)
         val_loss = trainer.validate_epoch(val_loader)
@@ -199,7 +207,7 @@ def main():
         lr = optimizer.param_groups[0]['lr']
         trainer.log_epoch(epoch, float(tr_loss), float(val_loss), float(lr), 0.0)
         trainer.save_checkpoint(epoch, {'val_loss': float(val_loss)})
-        if trainer.should_stop(val_loss):
+        if epoch >= min_epochs and trainer.should_stop(val_loss):
             break
 
     trainer.plot_curves()

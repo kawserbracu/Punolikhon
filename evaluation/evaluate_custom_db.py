@@ -49,7 +49,7 @@ def infer_boxes(model: MNV3Seg, img_path: str, mask_thresh: float = 0.35) -> Lis
 def main():
     ap = argparse.ArgumentParser(description='Evaluate custom MobileNetV3 DB-like detector on test set')
     ap.add_argument('--model', type=str, required=True, help='Path to model_best.pt')
-    ap.add_argument('--backbone', type=str, default='large', choices=['large','small'])
+    ap.add_argument('--backbone', type=str, default='large', choices=['large','small','hybrid'])
     ap.add_argument('--test_data', type=str, required=True, help='Path to detection_test.json')
     ap.add_argument('--output_dir', type=str, required=True)
     ap.add_argument('--mask_threshold', type=float, default=0.35)

@@ -16,14 +16,27 @@ from models.detection import build_detection_model
 from models.detection_mnv3seg import MNV3Seg
 from models.recognition import CRNN
 from data.tokenizer import BengaliWordOCRTokenizer
+from baocr_paths import load_paths_from_md
+from hybrid_2_me import HybridHTR_STN_Transformer
+from hybrid_2_me.tokenizer_grapheme import BengaliGraphemeTokenizer
+from evaluation.evaluate_recognition_grapheme import greedy_ctc_decode
 
 
 class EndToEndOCR:
-    def __init__(self, detection_model_path: str | None, recognition_model_path: str, tokenizer_path: str,
-                 custom_det_model: str | None = None, custom_backbone: str = 'large', mask_threshold: float = 0.3):
+    def __init__(
+        self,
+        detection_model_path: str | None,
+        recognition_model_path: str,
+        tokenizer_path: str,
+        custom_det_model: str | None = None,
+        custom_backbone: str = 'large',
+        mask_threshold: float = 0.3,
+        recognition_model_type: str = 'crnn',
+    ):
         # Detection: DocTR predictor by default, or custom MNV3Seg if provided
         self.use_custom_det = custom_det_model is not None
         self.mask_threshold = float(mask_threshold)
+        self.recognition_model_type = str(recognition_model_type)
         if self.use_custom_det:
             state = torch.load(custom_det_model, map_location='cpu')
             bb = state.get('backbone', custom_backbone)
@@ -32,14 +45,26 @@ class EndToEndOCR:
             self.custom.eval()
         else:
             self.detector = build_detection_model(pretrained=True)
-        # Recognition
-        self.tok = BengaliWordOCRTokenizer()
-        self.tok.load_vocab(Path(tokenizer_path))
-        self.recognizer = CRNN(vocab_size=self.tok.vocab_size(), pretrained_backbone=False)
-        if recognition_model_path:
-            state = torch.load(recognition_model_path, map_location='cpu')
-            self.recognizer.load_state_dict(state)
-        self.recognizer.eval()
+        if self.recognition_model_type == 'hybrid_2_me':
+            self.tok = BengaliGraphemeTokenizer()
+            self.tok.load_vocab(Path(tokenizer_path))
+            self.blank_idx = self.tok.grapheme_to_idx.get(self.tok.BLANK, 0)
+            self.recognizer = HybridHTR_STN_Transformer(num_classes=self.tok.vocab_size())
+            if recognition_model_path:
+                state = torch.load(recognition_model_path, map_location='cpu')
+                if isinstance(state, dict) and 'state_dict' in state:
+                    self.recognizer.load_state_dict(state['state_dict'])
+                else:
+                    self.recognizer.load_state_dict(state)
+            self.recognizer.eval()
+        else:
+            self.tok = BengaliWordOCRTokenizer()
+            self.tok.load_vocab(Path(tokenizer_path))
+            self.recognizer = CRNN(vocab_size=self.tok.vocab_size(), pretrained_backbone=False)
+            if recognition_model_path:
+                state = torch.load(recognition_model_path, map_location='cpu')
+                self.recognizer.load_state_dict(state)
+            self.recognizer.eval()
 
     def detect_words(self, image: np.ndarray) -> List[List[float]]:
         # returns normalized boxes [x1,y1,x2,y2]
@@ -102,11 +127,21 @@ class EndToEndOCR:
     def recognize_word(self, crop_image: np.ndarray) -> str:
         # Prepare crop (H=32)
         rgb = cv2.cvtColor(crop_image, cv2.COLOR_BGR2RGB)
+        if self.recognition_model_type == 'hybrid_2_me':
+            h, w = rgb.shape[:2]
+            scale = 128.0 / max(1, h)
+            new_w = max(int(round(w * scale)), 1)
+            rgb = cv2.resize(rgb, (new_w, 128), interpolation=cv2.INTER_CUBIC)
+            if rgb.shape[1] < 32:
+                rgb = cv2.copyMakeBorder(rgb, 0, 0, 0, 32 - rgb.shape[1], cv2.BORDER_CONSTANT, value=(0, 0, 0))
+            x = torch.from_numpy(rgb.transpose(2, 0, 1)).float().unsqueeze(0) / 255.0
+            logits = self.recognizer(x)
+            ids = greedy_ctc_decode(logits, blank=self.blank_idx)
+            return self.tok.decode_indices(ids)
         h, w = rgb.shape[:2]
         scale = 32.0 / max(1, h)
         new_w = max(int(round(w * scale)), 1)
         rgb = cv2.resize(rgb, (new_w, 32), interpolation=cv2.INTER_AREA)
-        # Ensure min width to avoid collapse through pooling
         min_width = 32
         if rgb.shape[1] < min_width:
             pad_w = min_width - rgb.shape[1]
@@ -150,22 +185,55 @@ def main():
     import json
 
     ap = argparse.ArgumentParser(description='Run end-to-end OCR on a folder of images and save visualizations/results')
-    ap.add_argument('--images_dir', type=str, required=True)
-    ap.add_argument('--rec_model', type=str, required=True, help='Path to trained recognition model_best.pt')
-    ap.add_argument('--vocab', type=str, required=True, help='Path to vocab.json')
-    ap.add_argument('--output_dir', type=str, required=True)
+    ap.add_argument('--paths_md', type=str, default=str(PROJECT_ROOT / 'lassst.md'))
+    ap.add_argument('--images_dir', type=str, default='')
+    ap.add_argument('--rec_model', type=str, default='', help='Path to trained recognition model_best.pt')
+    ap.add_argument('--vocab', type=str, default='', help='Path to vocab.json / vocab_grapheme.json')
+    ap.add_argument('--output_dir', type=str, default='')
     ap.add_argument('--limit', type=int, default=0, help='Optional limit on number of images')
     ap.add_argument('--custom_det_model', type=str, default=None, help='Path to custom MNV3Seg model_best.pt to use instead of DocTR predictor')
     ap.add_argument('--custom_backbone', type=str, default='large', choices=['large','small'])
     ap.add_argument('--mask_threshold', type=float, default=0.3, help='Threshold for custom detector mask->boxes')
+    ap.add_argument('--rec_model_type', type=str, default='', help='crnn or hybrid_2_me (defaults from lassst.md if empty)')
     args = ap.parse_args()
 
-    images_dir = Path(args.images_dir)
-    out_dir = Path(args.output_dir)
+    paths = load_paths_from_md(args.paths_md) if args.paths_md else None
+    images_dir = args.images_dir or (str(Path(paths.get_nested('e2e', 'images_dir', default=''))) if paths else '')
+    output_dir = args.output_dir or (str(Path(paths.get_nested('e2e', 'output_dir', default=str(PROJECT_ROOT / 'runs' / 'ocr_vis')))) ) if paths else str(PROJECT_ROOT / 'runs' / 'ocr_vis')
+    rec_model = args.rec_model or (str(Path(paths.get_nested('recognition', 'model_checkpoint', default=''))) if paths else '')
+    vocab = args.vocab or (str(Path(paths.get('vocab_grapheme', ''))) if paths else '')
+    rec_model_type = args.rec_model_type or (str(paths.get_nested('recognition', 'model_type', default='crnn')) if paths else 'crnn')
+
+    # Default custom detector checkpoint/threshold from lassst.md (Option A: CLI overrides win)
+    custom_det_model = args.custom_det_model
+    if custom_det_model is None and paths is not None:
+        custom_det_model = paths.get_nested('detection', 'model_checkpoint', default=None)
+    mask_threshold = float(args.mask_threshold)
+    if (args.mask_threshold == 0.3) and paths is not None:
+        mask_threshold = float(paths.get_nested('detection', 'mask_threshold', default=mask_threshold))
+
+    if not images_dir:
+        raise ValueError('images_dir is required (pass --images_dir or set e2e.images_dir in lassst.md)')
+    if not output_dir:
+        raise ValueError('output_dir is required (pass --output_dir or set e2e.output_dir in lassst.md)')
+    if not rec_model:
+        raise ValueError('rec_model is required (pass --rec_model or set recognition.model_checkpoint in lassst.md)')
+    if not vocab:
+        raise ValueError('vocab is required (pass --vocab or set vocab_grapheme in lassst.md)')
+
+    images_dir = Path(images_dir)
+    out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ocr = EndToEndOCR(detection_model_path=None, recognition_model_path=args.rec_model, tokenizer_path=args.vocab,
-                      custom_det_model=args.custom_det_model, custom_backbone=args.custom_backbone, mask_threshold=args.mask_threshold)
+    ocr = EndToEndOCR(
+        detection_model_path=None,
+        recognition_model_path=rec_model,
+        tokenizer_path=vocab,
+        custom_det_model=custom_det_model,
+        custom_backbone=args.custom_backbone,
+        mask_threshold=mask_threshold,
+        recognition_model_type=rec_model_type,
+    )
 
     # Collect images
     exts = {'.jpg', '.jpeg', '.png', '.bmp'}

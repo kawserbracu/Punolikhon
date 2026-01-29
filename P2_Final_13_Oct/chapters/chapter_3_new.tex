@@ -1,0 +1,302 @@
+\section{Final Specifications and Requirements}
+
+\subsection{System Requirements}
+The BAOCR system is designed to operate within the following technical specifications:
+
+\subsubsection{Hardware Requirements}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|}
+        \hline
+        \textbf{Component} & \textbf{Minimum} & \textbf{Recommended} \\
+        \hline
+        GPU & NVIDIA GTX 1060 (6GB) & NVIDIA RTX 3060 (12GB) \\
+        \hline
+        RAM & 8 GB & 16 GB \\
+        \hline
+        Storage & 10 GB SSD & 50 GB SSD \\
+        \hline
+        CPU & Intel i5 / AMD Ryzen 5 & Intel i7 / AMD Ryzen 7 \\
+        \hline
+    \end{tabularx}
+    \caption{Hardware Requirements}
+    \label{tab:hardware_req}
+\end{table}
+
+\subsubsection{Software Requirements}
+\begin{itemize}
+    \item \textbf{Operating System:} Windows 10/11, Ubuntu 20.04+, or macOS 11+
+    \item \textbf{Python:} Version 3.9 or higher
+    \item \textbf{Deep Learning Framework:} PyTorch 2.0+ with CUDA 11.8+
+    \item \textbf{Key Libraries:} torchvision, albumentations, OpenCV, NumPy
+    \item \textbf{Annotation Tool:} Label Studio for dataset preparation
+\end{itemize}
+
+\subsection{Functional Requirements}
+The system must fulfill the following functional requirements:
+
+\begin{enumerate}
+    \item \textbf{Text Detection:} Accurately locate and bound text regions in document images with minimum 70\% recall at IoU 0.5.
+    \item \textbf{Text Recognition:} Recognize Bengali and English handwritten/printed text with minimum 80\% word accuracy.
+    \item \textbf{Bilingual Support:} Handle mixed Bengali-English documents without language-specific preprocessing.
+    \item \textbf{Variable Input:} Process images of varying sizes and aspect ratios.
+    \item \textbf{Unicode Output:} Generate properly normalized Unicode text output (NFC normalization).
+    \item \textbf{Confidence Scores:} Provide prediction confidence for each recognized word.
+\end{enumerate}
+
+\subsection{Performance Requirements}
+\begin{itemize}
+    \item \textbf{Recognition Speed:} Process minimum 10 words per second on recommended hardware.
+    \item \textbf{Model Size:} Recognition model under 100 MB for deployment feasibility.
+    \item \textbf{Memory Usage:} Peak GPU memory under 4 GB during inference.
+\end{itemize}
+
+\section{Societal Impact}
+
+\subsection{Positive Impacts}
+The BAOCR system has significant potential for positive societal impact:
+
+\subsubsection{Cultural Preservation}
+\begin{itemize}
+    \item \textbf{Historical Document Digitization:} Enables preservation of Bengali manuscripts, letters, and historical records that exist only in handwritten form.
+    \item \textbf{Literary Heritage:} Facilitates digitization of Bengali literature, poetry, and academic works for future generations.
+    \item \textbf{Accessibility:} Makes handwritten documents searchable and accessible to researchers worldwide.
+\end{itemize}
+
+\subsubsection{Educational Benefits}
+\begin{itemize}
+    \item \textbf{Academic Resources:} Converts handwritten notes and educational materials into digital format for wider distribution.
+    \item \textbf{Research Facilitation:} Enables text mining and analysis of historical Bengali documents.
+    \item \textbf{Language Learning:} Supports Bengali language learning through digitized handwriting samples.
+\end{itemize}
+
+\subsubsection{Administrative Efficiency}
+\begin{itemize}
+    \item \textbf{Government Records:} Digitizes administrative documents, land records, and official correspondence.
+    \item \textbf{Healthcare:} Converts handwritten medical records and prescriptions to digital format.
+    \item \textbf{Legal Documentation:} Assists in digitizing legal documents and court records.
+\end{itemize}
+
+\subsection{Potential Concerns}
+\begin{itemize}
+    \item \textbf{Job Displacement:} May reduce demand for manual data entry and transcription services.
+    \item \textbf{Digital Divide:} Benefits may not reach communities without digital infrastructure.
+    \item \textbf{Accuracy Limitations:} Errors in recognition could lead to misinformation if not verified.
+\end{itemize}
+
+\section{Environmental Impact}
+
+\subsection{Training Phase}
+\begin{itemize}
+    \item \textbf{Energy Consumption:} Model training required approximately 50-100 GPU hours on consumer hardware.
+    \item \textbf{Carbon Footprint:} Estimated 5-10 kg CO$_2$ equivalent for complete training cycle.
+    \item \textbf{Mitigation:} Used efficient MobileNetV3 backbone to reduce computational requirements.
+\end{itemize}
+
+\subsection{Deployment Phase}
+\begin{itemize}
+    \item \textbf{Inference Efficiency:} Lightweight architecture enables deployment on consumer GPUs.
+    \item \textbf{Edge Deployment:} Model size allows potential deployment on mobile devices, reducing cloud computing needs.
+    \item \textbf{Batch Processing:} Supports batch inference for energy-efficient processing of large document collections.
+\end{itemize}
+
+\subsection{Sustainability Considerations}
+\begin{itemize}
+    \item The system reduces paper usage by enabling digital document workflows.
+    \item Efficient architecture minimizes ongoing computational costs.
+    \item Open-source release prevents redundant research efforts.
+\end{itemize}
+
+\section{Ethical Issues}
+
+\subsection{Data Privacy}
+\begin{itemize}
+    \item \textbf{Training Data:} All training data was collected with appropriate permissions or from open-source datasets.
+    \item \textbf{Personal Information:} The system may process documents containing personal information; users must ensure compliance with data protection regulations.
+    \item \textbf{No Data Retention:} The model does not store or transmit processed documents.
+\end{itemize}
+
+\subsection{Bias and Fairness}
+\begin{itemize}
+    \item \textbf{Handwriting Diversity:} Training data includes diverse handwriting styles to minimize bias toward specific writing patterns.
+    \item \textbf{Language Balance:} Dataset includes both Bengali and English samples to ensure fair performance across languages.
+    \item \textbf{Limitations:} Performance may vary for extremely unusual handwriting styles or degraded documents.
+\end{itemize}
+
+\subsection{Misuse Prevention}
+\begin{itemize}
+    \item \textbf{Forgery Concerns:} The system is designed for recognition, not generation; it cannot create fake handwritten documents.
+    \item \textbf{Verification:} Users should verify critical OCR outputs against original documents.
+    \item \textbf{Responsible Use:} The system should not be used to process documents without proper authorization.
+\end{itemize}
+
+\section{Standards}
+
+\subsection{Unicode Standards}
+\begin{itemize}
+    \item \textbf{Unicode 15.0:} Full compliance with Unicode standard for Bengali script (U+0980–U+09FF).
+    \item \textbf{NFC Normalization:} Output text is normalized using Unicode Normalization Form C (NFC) for consistent representation.
+    \item \textbf{Grapheme Clusters:} Proper handling of Bengali grapheme clusters including conjuncts and vowel signs.
+\end{itemize}
+
+\subsection{Image Standards}
+\begin{itemize}
+    \item \textbf{Input Formats:} Supports JPEG, PNG, TIFF, and BMP image formats.
+    \item \textbf{Resolution:} Recommended minimum 150 DPI for printed text, 200 DPI for handwritten text.
+    \item \textbf{Color Space:} Processes RGB images; grayscale conversion handled internally.
+\end{itemize}
+
+\subsection{Model Standards}
+\begin{itemize}
+    \item \textbf{PyTorch Format:} Models saved in standard PyTorch .pt format for interoperability.
+    \item \textbf{ONNX Export:} Architecture supports ONNX export for cross-platform deployment.
+\end{itemize}
+
+\section{Project Management Plan}
+
+\subsection{Project Timeline}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|}
+        \hline
+        \textbf{Phase} & \textbf{Duration} & \textbf{Deliverables} \\
+        \hline
+        Phase 1: Literature Review & 4 weeks & Survey of existing OCR methods \\
+        \hline
+        Phase 2: Data Collection & 6 weeks & Annotated dataset of 450+ images \\
+        \hline
+        Phase 3: Model Development & 8 weeks & Detection and recognition models \\
+        \hline
+        Phase 4: Training \& Optimization & 6 weeks & Trained models with fine-tuning \\
+        \hline
+        Phase 5: Evaluation \& Testing & 4 weeks & Performance metrics and analysis \\
+        \hline
+        Phase 6: Documentation & 4 weeks & Thesis and technical documentation \\
+        \hline
+        \textbf{Total} & \textbf{32 weeks} & \textbf{Complete OCR System} \\
+        \hline
+    \end{tabularx}
+    \caption{Project Timeline}
+    \label{tab:timeline}
+\end{table}
+
+\subsection{Resource Allocation}
+\begin{itemize}
+    \item \textbf{Team:} 4 undergraduate students with faculty supervision
+    \item \textbf{Computing:} Personal laptops with GPU support
+    \item \textbf{Software:} Open-source tools (PyTorch, Label Studio, OpenCV)
+    \item \textbf{Data:} Combination of open-source datasets and manually collected samples
+\end{itemize}
+
+\section{Risk Management}
+
+\subsection{Technical Risks}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|X|}
+        \hline
+        \textbf{Risk} & \textbf{Probability} & \textbf{Impact} & \textbf{Mitigation} \\
+        \hline
+        GPU resource limitations & High & Medium & Use efficient architectures (MobileNetV3) \\
+        \hline
+        Overfitting on small dataset & High & High & Data augmentation, regularization \\
+        \hline
+        Poor Bengali recognition & Medium & High & Grapheme tokenization, fine-tuning \\
+        \hline
+        Unicode handling issues & Medium & Medium & NFC normalization, extensive testing \\
+        \hline
+        Model convergence failure & Low & High & Learning rate scheduling, checkpointing \\
+        \hline
+    \end{tabularx}
+    \caption{Technical Risk Assessment}
+    \label{tab:tech_risks}
+\end{table}
+
+\subsection{Project Risks}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|X|}
+        \hline
+        \textbf{Risk} & \textbf{Probability} & \textbf{Impact} & \textbf{Mitigation} \\
+        \hline
+        Dataset availability & Medium & High & Create custom dataset, use augmentation \\
+        \hline
+        Timeline delays & Medium & Medium & Agile methodology, regular milestones \\
+        \hline
+        Hardware failure & Low & High & Cloud backup, checkpoint saving \\
+        \hline
+        Team coordination & Low & Medium & Regular meetings, version control \\
+        \hline
+    \end{tabularx}
+    \caption{Project Risk Assessment}
+    \label{tab:project_risks}
+\end{table}
+
+\subsection{Risk Mitigation Outcomes}
+Key risks were successfully mitigated during the project:
+\begin{itemize}
+    \item \textbf{GPU Limitations:} Addressed by using MobileNetV3-Small backbone and batch size optimization.
+    \item \textbf{Small Dataset:} Mitigated through extensive data augmentation (10.5× expansion) and transfer learning.
+    \item \textbf{Bengali Recognition:} Solved by implementing grapheme-based tokenization with 1002 tokens.
+    \item \textbf{Unicode Issues:} Resolved by implementing NFC normalization, improving accuracy by 11\%.
+\end{itemize}
+
+\section{Economic Analysis}
+
+\subsection{Development Costs}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|}
+        \hline
+        \textbf{Item} & \textbf{Cost (BDT)} & \textbf{Notes} \\
+        \hline
+        Hardware (existing laptops) & 0 & Used existing equipment \\
+        \hline
+        GPU Cloud Computing & 5,000 & Optional cloud training \\
+        \hline
+        Software & 0 & Open-source tools \\
+        \hline
+        Data Collection & 0 & Manual annotation by team \\
+        \hline
+        \textbf{Total Development} & \textbf{5,000} & \textbf{Minimal cost project} \\
+        \hline
+    \end{tabularx}
+    \caption{Development Cost Analysis}
+    \label{tab:dev_costs}
+\end{table}
+
+\subsection{Potential Economic Benefits}
+\begin{itemize}
+    \item \textbf{Document Digitization Services:} Commercial OCR services charge 0.5-2 BDT per page; this system enables free processing.
+    \item \textbf{Time Savings:} Manual transcription takes 5-10 minutes per page; OCR reduces this to seconds.
+    \item \textbf{Scalability:} Once deployed, marginal cost per document approaches zero.
+\end{itemize}
+
+\subsection{Cost-Benefit Analysis}
+\begin{itemize}
+    \item \textbf{Break-even:} Processing approximately 5,000 pages would offset development costs compared to commercial services.
+    \item \textbf{Long-term Value:} Open-source release enables community improvements without additional investment.
+    \item \textbf{Educational Value:} Provides learning platform for future OCR research in Bangladesh.
+\end{itemize}
+
+\subsection{Comparison with Commercial Solutions}
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|X|}
+        \hline
+        \textbf{Feature} & \textbf{BAOCR} & \textbf{Google Cloud Vision} & \textbf{AWS Textract} \\
+        \hline
+        Bengali Support & Excellent & Limited & Limited \\
+        \hline
+        Handwriting Support & Yes & Partial & Partial \\
+        \hline
+        Cost per 1000 pages & Free & \$1.50 & \$1.50 \\
+        \hline
+        Offline Capability & Yes & No & No \\
+        \hline
+        Customization & Full & None & Limited \\
+        \hline
+    \end{tabularx}
+    \caption{Comparison with Commercial OCR Solutions}
+    \label{tab:commercial_comparison}
+\end{table}

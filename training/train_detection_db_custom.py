@@ -20,6 +20,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from models.detection_mnv3seg import MNV3Seg
+
 
 def ensure_dir(p: Path) -> None:
     p.mkdir(parents=True, exist_ok=True)
@@ -110,35 +112,6 @@ class DetMaskDataset(Dataset):
         return img_t, msk_t
 
 
-class MNV3Seg(nn.Module):
-    """MobileNetV3 backbone + light decoder to 1-channel segmentation map."""
-    def __init__(self, backbone: str = 'large', pretrained: bool = True):
-        super().__init__()
-        from torchvision.models import mobilenet_v3_large, mobilenet_v3_small
-        if backbone == 'large':
-            self.backbone = mobilenet_v3_large(weights='DEFAULT' if pretrained else None).features
-            ch = 960
-        else:
-            self.backbone = mobilenet_v3_small(weights='DEFAULT' if pretrained else None).features
-            ch = 576
-        self.decoder = nn.Sequential(
-            nn.Conv2d(ch, 256, kernel_size=3, padding=1), nn.ReLU(inplace=True),
-            nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False),
-            nn.Conv2d(256, 128, kernel_size=3, padding=1), nn.ReLU(inplace=True),
-            nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False),
-            nn.Conv2d(128, 64, kernel_size=3, padding=1), nn.ReLU(inplace=True),
-            nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False),
-            nn.Conv2d(64, 32, kernel_size=3, padding=1), nn.ReLU(inplace=True),
-            nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False),
-            nn.Conv2d(32, 1, kernel_size=1),  # logits
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        feats = self.backbone(x)
-        out = self.decoder(feats)
-        return out  # (N,1,H',W')
-
-
 class BCEDiceLoss(nn.Module):
     def __init__(self):
         super().__init__()
@@ -190,7 +163,7 @@ def val_epoch(model, loader, device, criterion) -> float:
 def main():
     ap = argparse.ArgumentParser(description='Custom DB-like detector trainer (MobileNetV3 backbone + mask supervision)')
     ap.add_argument('--data_dir', type=str, required=True)
-    ap.add_argument('--backbone', type=str, default='large', choices=['large','small'])
+    ap.add_argument('--backbone', type=str, default='large', choices=['large','small','hybrid'])
     ap.add_argument('--output_name', type=str, required=True)
     ap.add_argument('--batch_size', type=int, default=4)
     args = ap.parse_args()
